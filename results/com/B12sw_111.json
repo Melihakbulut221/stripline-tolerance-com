@@ -1,0 +1,88 @@
+{
+ "job": {
+  "key": "B12sw_111",
+  "context": "bare",
+  "length_in": 12,
+  "rq": 1.5e-07,
+  "stack": {
+   "core": [
+    3.2445,
+    3.09,
+    0.0015
+   ],
+   "prepreg": [
+    3.1185000000000005,
+    2.97,
+    0.0015
+   ],
+   "fill": [
+    2.78,
+    2.78,
+    0.0012
+   ],
+   "w": 0.00011499999999999999,
+   "u": 4.9999999999999996e-06,
+   "t": 1.6e-05,
+   "h_core": 9.999999999999999e-05,
+   "h_pp": 0.0001175,
+   "r": 7.499999999999999e-06,
+   "pitch_s": 0.0002925,
+   "pitch_d": 0.00045999999999999996
+  },
+  "ref": {
+   "core": [
+    3.2445,
+    3.09,
+    0.0015
+   ],
+   "prepreg": [
+    3.1185000000000005,
+    2.97,
+    0.0015
+   ],
+   "fill": [
+    2.78,
+    2.78,
+    0.0012
+   ],
+   "w": 0.00011499999999999999,
+   "u": 4.9999999999999996e-06,
+   "t": 1.6e-05,
+   "h_core": 9.999999999999999e-05,
+   "h_pp": 0.0001175,
+   "r": 7.499999999999999e-06,
+   "pitch_s": 0.0002925,
+   "pitch_d": 0.00045999999999999996
+  },
+  "x": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.8333333333333333
+  ]
+ },
+ "scal": {
+  "zdiff": 93.56277469204153,
+  "eeff": 3.0195980668051163,
+  "dkc": -5.350864306539896e-05,
+  "il_27": 11.283038358806806,
+  "il_53": 19.168485453510172
+ },
+ "t_build": 3.8708529472351074,
+ "thru": null,
+ "xt": {
+  "COM_dB": 8.7691,
+  "VEO_mV": 12.5791,
+  "VEC_dB": 3.9359,
+  "FOM_ILD": 0.0361,
+  "ICN_mV": 1.0927,
+  "t": 113.96136021614075
+ },
+ "xt_log": "est=17.82 dB\n      TXFFE 1581/1584  best=17.82 dB\n    CTLE 20/21  g_dc=-1.00  best_FOM=17.82 dB\n      TXFFE 1/1584  best=17.82 dB\n      TXFFE 159/1584  best=17.82 dB\n      TXFFE 317/1584  best=17.82 dB\n      TXFFE 475/1584  best=17.82 dB\n      TXFFE 633/1584  best=17.82 dB\n      TXFFE 791/1584  best=17.82 dB\n      TXFFE 949/1584  best=17.82 dB\n      TXFFE 1107/1584  best=17.82 dB\n      TXFFE 1265/1584  best=17.82 dB\n      TXFFE 1423/1584  best=17.82 dB\n      TXFFE 1581/1584  best=17.82 dB\n      TXFFE 1/1584  best=17.82 dB\n      TXFFE 159/1584  best=17.82 dB\n      TXFFE 317/1584  best=17.82 dB\n      TXFFE 475/1584  best=17.82 dB\n      TXFFE 633/1584  best=17.82 dB\n      TXFFE 791/1584  best=17.82 dB\n      TXFFE 949/1584  best=17.82 dB\n      TXFFE 1107/1584  best=17.82 dB\n      TXFFE 1265/1584  best=17.82 dB\n      TXFFE 1423/1584  best=17.82 dB\n      TXFFE 1581/1584  best=17.82 dB\n      TXFFE 1/1584  best=17.82 dB\n      TXFFE 159/1584  best=17.82 dB\n      TXFFE 317/1584  best=17.82 dB\n      TXFFE 475/1584  best=17.82 dB\n      TXFFE 633/1584  best=17.82 dB\n      TXFFE 791/1584  best=17.82 dB\n      TXFFE 949/1584  best=17.82 dB\n      TXFFE 1107/1584  best=17.82 dB\n      TXFFE 1265/1584  best=17.82 dB\n      TXFFE 1423/1584  best=17.82 dB\n      TXFFE 1581/1584  best=17.82 dB\n      TXFFE 1/1584  best=17.82 dB\n      TXFFE 159/1584  best=17.82 dB\n      TXFFE 317/1584  best=17.82 dB\n      TXFFE 475/1584  best=17.82 dB\n      TXFFE 633/1584  best=17.82 dB\n      TXFFE 791/1584  best=17.82 dB\n      TXFFE 949/1584  best=17.82 dB\n      TXFFE 1107/1584  best=17.82 dB\n      TXFFE 1265/1584  best=17.82 dB\n      TXFFE 1423/1584  best=17.82 dB\n      TXFFE 1581/1584  best=17.82 dB\n      TXFFE 1/1584  best=17.82 dB\n      TXFFE 159/1584  best=17.82 dB\n      TXFFE 317/1584  best=17.82 dB\n      TXFFE 475/1584  best=17.82 dB\n      TXFFE 633/1584  best=17.82 dB\n      TXFFE 791/1584  best=17.82 dB\n      TXFFE 949/1584  best=17.82 dB\n      TXFFE 1107/1584  best=17.82 dB\n      TXFFE 1265/1584  best=17.82 dB\n      TXFFE 1423/1584  best=17.82 dB\n      TXFFE 1581/1584  best=17.82 dB\n      TXFFE 1/1584  best=17.82 dB\n      TXFFE 159/1584  best=17.82 dB\n      TXFFE 317/1584  best=17.82 dB\n      TXFFE 475/1584  best=17.82 dB\n      TXFFE 633/1584  best=17.82 dB\n      TXFFE 791/1584  best=17.82 dB\n      TXFFE 949/1584  best=17.82 dB\n      TXFFE 1107/1584  best=17.82 dB\n      TXFFE 1265/1584  best=17.82 dB\n      TXFFE 1423/1584  best=17.82 dB\n      TXFFE 1581/1584  best=17.82 dB\n      TXFFE 1/1584  best=17.82 dB\n      TXFFE 159/1584  best=17.82 dB\n      TXFFE 317/1584  best=17.82 dB\n      TXFFE 475/1584  best=17.82 dB\n      TXFFE 633/1584  best=17.82 dB\n      TXFFE 791/1584  best=17.82 dB\n      TXFFE 949/1584  best=17.82 dB\n      TXFFE 1107/1584  best=17.82 dB\n      TXFFE 1265/1584  best=17.82 dB\n      TXFFE 1423/1584  best=17.82 dB\n      TXFFE 1581/1584  best=17.82 dB\n    CTLE 21/21  g_dc=0.00  best_FOM=17.82 dB\n      TXFFE 1/1584  best=17.82 dB\n      TXFFE 159/1584  best=17.82 dB\n      TXFFE 317/1584  best=17.82 dB\n      TXFFE 475/1584  best=17.82 dB\n      TXFFE 633/1584  best=17.82 dB\n      TXFFE 791/1584  best=17.82 dB\n      TXFFE 949/1584  best=17.82 dB\n      TXFFE 1107/1584  best=17.82 dB\n      TXFFE 1265/1584  best=17.82 dB\n      TXFFE 1423/1584  best=17.82 dB\n      TXFFE 1581/1584  best=17.82 dB\n      TXFFE 1/1584  best=17.82 dB\n      TXFFE 159/1584  best=17.82 dB\n      TXFFE 317/1584  best=17.82 dB\n      TXFFE 475/1584  best=17.82 dB\n      TXFFE 633/1584  best=17.82 dB\n      TXFFE 791/1584  best=17.82 dB\n      TXFFE 949/1584  best=17.82 dB\n      TXFFE 1107/1584  best=17.82 dB\n      TXFFE 1265/1584  best=17.82 dB\n      TXFFE 1423/1584  best=17.82 dB\n      TXFFE 1581/1584  best=17.82 dB\n      TXFFE 1/1584  best=17.82 dB\n      TXFFE 159/1584  best=17.82 dB\n      TXFFE 317/1584  best=17.82 dB\n      TXFFE 475/1584  best=17.82 dB\n      TXFFE 633/1584  best=17.82 dB\n      TXFFE 791/1584  best=17.82 dB\n      TXFFE 949/1584  best=17.82 dB\n      TXFFE 1107/1584  best=17.82 dB\n      TXFFE 1265/1584  best=17.82 dB\n      TXFFE 1423/1584  best=17.82 dB\n      TXFFE 1581/1584  best=17.82 dB\n      TXFFE 1/1584  best=17.82 dB\n      TXFFE 159/1584  best=17.82 dB\n      TXFFE 317/1584  best=17.82 dB\n      TXFFE 475/1584  best=17.82 dB\n      TXFFE 633/1584  best=17.82 dB\n      TXFFE 791/1584  best=17.82 dB\n      TXFFE 949/1584  best=17.82 dB\n      TXFFE 1107/1584  best=17.82 dB\n      TXFFE 1265/1584  best=17.82 dB\n      TXFFE 1423/1584  best=17.82 dB\n      TXFFE 1581/1584  best=17.82 dB\n      TXFFE 1/1584  best=17.82 dB\n      TXFFE 159/1584  best=17.82 dB\n      TXFFE 317/1584  best=17.82 dB\n      TXFFE 475/1584  best=17.82 dB\n      TXFFE 633/1584  best=17.82 dB\n      TXFFE 791/1584  best=17.82 dB\n      TXFFE 949/1584  best=17.82 dB\n      TXFFE 1107/1584  best=17.82 dB\n      TXFFE 1265/1584  best=17.82 dB\n      TXFFE 1423/1584  best=17.82 dB\n      TXFFE 1581/1584  best=17.82 dB\n      TXFFE 1/1584  best=17.82 dB\n      TXFFE 159/1584  best=17.82 dB\n      TXFFE 317/1584  best=17.82 dB\n      TXFFE 475/1584  best=17.82 dB\n      TXFFE 633/1584  best=17.82 dB\n      TXFFE 791/1584  best=17.82 dB\n      TXFFE 949/1584  best=17.82 dB\n      TXFFE 1107/1584  best=17.82 dB\n      TXFFE 1265/1584  best=17.82 dB\n      TXFFE 1423/1584  best=17.82 dB\n      TXFFE 1581/1584  best=17.82 dB\n      TXFFE 1/1584  best=17.82 dB\n      TXFFE 159/1584  best=17.82 dB\n      TXFFE 317/1584  best=17.82 dB\n      TXFFE 475/1584  best=17.82 dB\n      TXFFE 633/1584  best=17.82 dB\n      TXFFE 791/1584  best=17.82 dB\n      TXFFE 949/1584  best=17.82 dB\n      TXFFE 1107/1584  best=17.82 dB\n      TXFFE 1265/1584  best=17.82 dB\n      TXFFE 1423/1584  best=17.82 dB\n      TXFFE 1581/1584  best=17.82 dB\n--- Case 1 ---\n  COM_dB                         = 8.7691\n  VEO_mV                         = 12.5791\n  VEC_dB                         = 3.9359\n  FOM_ILD                        = 0.0361\n  ICN_mV                         = 1.0927\n  Result                         = PASS  (threshold 3.0 dB)\n\n"
+}

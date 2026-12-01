@@ -1,0 +1,218 @@
+\documentclass[journal,10pt]{IEEEtran}
+\usepackage{amsmath,amssymb}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{url}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+\sisetup{detect-all, per-mode=symbol}
+\DeclareSIUnit{\ohm}{\ensuremath{\Omega}}
+\hypersetup{pdftitle={Which Stripline Fabrication Tolerances Move the 802.3dj Channel Operating Margin? A Sobol Sensitivity Study at 212.5 Gb/s PAM4}, pdfauthor={Hasan Melih Akbulut}, pdfkeywords={channel operating margin, IEEE 802.3dj, PCB fabrication tolerance, stripline, Sobol indices, polynomial chaos, sensitivity analysis, PAM4, signal integrity}}
+
+\input{sayilar}
+\begin{document}
+\title{Which Stripline Fabrication Tolerances Move the 802.3dj Channel Operating Margin? A Sobol Sensitivity Study at 212.5\,Gb/s PAM4}
+\author{Hasan~Melih~Akbulut%
+\thanks{H.~M. Akbulut is an independent researcher working in PCB and high-speed digital design. Correspondence: \texttt{melihakbulut92@gmail.com}.}%
+\thanks{Preprint, 1 December 2026. Code and data: \url{https://github.com/Melihakbulut221/stripline-tolerance-com}.}}
+\maketitle
+
+\begin{abstract}
+Which physical tolerances of a host stripline move the IEEE 802.3dj channel operating margin (COM) at 212.5\,Gb/s per lane? Ten fabrication tolerances (etch bias, undercut, copper thickness, core and prepreg thickness, prepreg resin content as a latent variable, permittivity and loss-tangent lots, foil roughness) are propagated through a field-solved three-pair cross-section on a deforming grid and the exact six-conductor line to COM, computed with an open-source port of the reference code, for a bare 4-in and 12-in trace and a 2-in trace inside a Task Force cable channel (144 Latin-hypercube samples each, polynomial-chaos surrogates, Sobol indices). COM moves little: its standard deviation is 0.03--0.12\,dB while the differential impedance spreads by $\pm$2.4\,$\Omega$, and equaliser steps of up to 0.1\,dB make it a rough function. The etch bias, the main source of impedance spread, carries under 1\,\% of the COM variance of the bare traces but is a leading input inside the full channel. Roughness leads everywhere with a wide assumed range; with a range equivalent to a published measurement, dielectric and copper thickness, resin content and prepreg permittivity lead in the bare traces. In this configuration bare-trace COM peaks near 8\,in, so on shorter traces added loss raises COM and the worst-case direction flips. Worst-case corners lie 11--13 standard deviations below the mean but only 0.26--1.1\,dB below the 0.1\,\% quantile. Impedance and insertion loss explain 38--85\,\% of the COM variance. Five of six hypotheses written before the runs failed.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Channel operating margin (COM), IEEE 802.3dj, 224 Gb/s, PAM4, printed circuit board, fabrication tolerance, stripline, global sensitivity analysis, Sobol indices, polynomial chaos, signal integrity.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{A}{t} 212.5\,Gb/s per lane (106.25\,GBd PAM4, IEEE P802.3dj), a host board has little margin to spend. Fabricators deliver stripline to a differential impedance tolerance of $\pm10\,\%$ (or $\pm5\,\%$ on request)~\cite{polar521,mccoy2010}; behind that number sit about ten physical tolerances: the etch bias and taper of the trace, the copper thickness, the core and pressed prepreg thicknesses, the resin content of the prepreg, the permittivity and loss of each laminate lot, and the roughness of the foil~\cite{polar148,manukovsky2020,ttm002,isola100g}. Which of them move the channel operating margin (COM)~\cite{ieee8023,p8023dj}, the figure of merit that decides compliance, is not known for 224G channels.
+
+Two kinds of prior work bracket the question. The IEEE 802.3 task forces assess trace impedance with corners: 85 and 100\,\si{\ohm} host traces around a 92.5-\si{\ohm} nominal for 802.3ck~\cite{zambell2018} and around 93\,\si{\ohm} for 802.3dj~\cite{akinwale2307,heck2407}, with the host modelled by a single $Z_c$ and loss per inch~\cite{li2409,kocsis2501}. Corners say how much a given impedance costs, but not how likely it is, nor which manufacturing step produces it. Variance-based methods answer the second question: Reuschel \emph{et al.}~\cite{reuschel2018} propagated nine uniform inputs through a 100GBASE-KR4 backplane with polynomial chaos and found that the dielectric loss of the backplane dominated the COM variance, but the cross-section entered through lumped quantities (an impedance standing in for the width, a loss tangent tied to the permittivity), so geometry tolerances that change impedance, loss and coupling together were not separated. Larbi \emph{et al.}~\cite{larbi2018} ranked microstrip geometry parameters of a PCB bus with sparse polynomial chaos and Sobol indices, for the transfer function and crosstalk rather than a link margin. At 224G, Shen \emph{et al.}~\cite{shen2024} attributed the insertion-loss variation of a host stripline mostly to $D_k/D_f$ and dielectric thickness (as factor shares, not variance indices), and Hernandez-Bonilla \emph{et al.}~\cite{hernandez2024} propagated measured cross-section variation and dielectric variation to the insertion loss of a stripline with polynomial chaos; neither goes to COM. Manufacturing variation also degrades the crosstalk of connector pin fields~\cite{luoh2025}. We found no study that decomposes the COM variance of an 802.3dj channel into physical stripline tolerances.
+
+This paper does that for a host stripline in a 224G stack-up. Ten tolerances, with ranges taken from fabricator capability documents, laminate data and published measurements, are propagated through a field-solved three-pair cross-section and the exact six-conductor line to the 802.3dj COM of three channels: a bare 4-in and 12-in trace, and a 2-in trace appended to a Task Force cable channel that is already close to the COM threshold. Resin content enters as a latent variable that moves prepreg thickness, permittivity and loss together. A polynomial-chaos surrogate of each channel gives first-order and total Sobol indices, grouped into loss and geometry effects, and we ask three practical questions: does the ranking change with length and channel; do worst-case corners overstate the spread; and do the two quantities a fabricator measures, impedance and insertion loss, explain the COM variance? The hypotheses were written before the COM runs (Section~\ref{sec:hyp}).
+
+The contributions are: (i) a smooth cross-section solver on a deforming non-uniform grid, so that tolerances can be varied continuously, with exact permittivity sensitivities; (ii) Sobol indices of 802.3dj COM with respect to physical fabrication tolerances in three channel contexts, including how they depend on the assumed ranges; (iii) the observation that bare-trace COM is not monotonic in length, which reverses the sign of the loss tolerances on short traces; (iv) a comparison with corner analysis and with an impedance-plus-loss description; and (v) released code and data.
+
+\section{Method}\label{sec:method}
+\subsection{Stack-up and cross-section}
+The host stack-up is the 224G stack of~\cite{akbulut2026fext}: a \SI{100}{\micro m} core and a \SI{117.5}{\micro m} pressed prepreg (measured from the core surface) between two planes, with three edge-coupled differential pairs of mean width $w=\SI{115}{\micro m}$, intra-pair pitch \SI{292.5}{\micro m} and pair-to-pair pitch \SI{460}{\micro m} (gap $3w$ at nominal). Core and prepreg are uniaxial with in-plane permittivity 1.05 times the through-thickness value ($D_k=3.09$ and 2.97, $D_f=0.0015$ at \SI{10}{GHz}); resin ($D_k=2.78$, $D_f=0.0012$) fills the trace gaps and a \SI{7.5}{\micro m} resin-rich layer over the traces. Traces are trapezoids (base on the core) with copper thickness $t$ and undercut $u$ per side, represented by three steps. The nominal differential impedance is \SI{93.6}{\ohm}, close to the 92.5-\si{\ohm} host reference of 802.3dj~\cite{li2409,kocsis2501}.
+
+The quasi-static cross-section is solved with the finite-volume method of~\cite{akbulut2026fext} (five-point stencil, uniaxial edge permittivities, exact energy sensitivities $D_k=\partial C/\partial\varepsilon_k$ with $\sum_k\varepsilon_k D_k=C$), moved to a non-uniform tensor grid. Every material and copper boundary lies on a grid line, and each segment between two break points has a fixed number of cells clustered towards its ends; a tolerance moves the break points but not the cell counts, so the per-unit-length matrices are smooth functions of the inputs and no staircase noise enters the sensitivity analysis (Fig.~\ref{fig:kesit}). The smallest cell is \SI{1}{\micro m}. Conductor loss uses Wheeler's incremental inductance (conductors shrunk and planes moved by \SI{0.5}{\micro m}) with the Groiss roughness factor~\cite{wheeler1942,groiss1996}; dielectrics follow the Djordjevic--Sarkar model~\cite{djordjevic2001}. The exact chain matrix of the six-conductor line gives the victim THRU and the far-end crosstalk (FEXT) of the two neighbouring pairs as four-port S-parameters from \SI{10}{MHz} to \SI{100}{GHz}.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figures/kesit.pdf}
+\caption{(a) Nominal cross-section: core, resin fill and resin-rich layer, pressed prepreg, three edge-coupled pairs (victim pair in red). (b) Vertical grid lines near the bottom edge of a victim trace as the etch bias sweeps its range, measured from the trace centre: every line moves continuously with the copper edge and none appears or disappears, so the solver output is a smooth function of the inputs.}\label{fig:kesit}
+\end{figure*}
+
+\subsection{Tolerances}
+Table~\ref{tab:inputs} lists the ten inputs. Each is scaled to $x_i\in[-1,1]$, with $x_i=\pm1$ at the tolerance limit. The main input law is a normal distribution with the limit at $3\sigma$, truncated there (``normal3''); a uniform law over the same limits serves as a pessimistic alternative. Etching moves both edges of a trace, so with the artwork pitch fixed an etch bias $\Delta w$ widens the traces and narrows every gap by the same amount. The prepreg resin content is a latent input: one point of resin content scales the pressed thickness by 3.3\,\%, lowers the prepreg $D_k$ by 0.016 and lowers its $D_f$ by 2.5\,\% (slopes read from the 1078 prepreg table of a low-loss laminate~\cite{isola100g}; the low-loss resin is less lossy than the glass), so these three quantities are correlated as in a real press, while an independent pressing term and independent $D_k$ lot terms remain. The loss tangent of all materials shares one lot factor. With these ranges the normal3 law gives a differential impedance of $93.5\pm\SI{2.4}{\ohm}$ (2.6\,\%), in line with the measured spread of production boards (odd-mode $\sigma=\SI{1.5}{\ohm}$ on about \SI{52}{\ohm}, i.e.\ about 2.9\,\%, over 843 nets of nine boards~\cite{mccoy2010}) and with a $\pm10\,\%$ fabrication tolerance at about $4\sigma$.
+
+\begin{table}[!t]
+\centering
+\caption{Tolerance inputs; $x=\pm1$ is the limit (normal3: $3\sigma$).}\label{tab:inputs}
+\footnotesize
+\begin{tabular}{@{}llp{3.2cm}@{}}
+\toprule
+Input & Nominal $\pm$ limit & Basis \\
+\midrule
+Etch bias $\Delta w$ & $0\pm\SI{12.7}{\micro m}$ & fab capability $\pm0.5$\,mil (assumed) \\
+Undercut $u$ (per side) & $5\pm\SI{4}{\micro m}$ & 0--\SI{10}{\micro m}~\cite{polar148} \\
+Copper $t$ & $16\pm\SI{3.5}{\micro m}$ & foil $-10\,\%$ (IPC-4562) plus plating; widened, symmetric (assumed) \\
+Core $h_c$ & $100\pm\SI{10}{\micro m}$ & class C required~\cite{ttm002}; value assumed \\
+Prepreg press $h_p$ & $\pm5\,\%$ & independent of resin \\
+Resin content RC & $\pm3$ points & average spec $\pm1.5$~\cite{ttm002}, doubled for roll-to-roll; $\to h_p$, $D_{k,p}$, $D_{f,p}$ \\
+Core $D_{k,c}$ lot & $\pm2.5\,\%$ & measured $\sigma\approx0.5\,\%$~\cite{manukovsky2020} \\
+Prepreg $D_{k,p}$ lot & $\pm2.5\,\%$ & as above \\
+$D_f$ lot (all) & $\pm15\,\%$ & no published spread (assumed) \\
+Roughness $R_q$ & $0.12\pm30\,\%$\,\si{\micro m} & Huray factor dev.\ $\approx9\,\%$~\cite{manukovsky2020} $\approx R_q\pm12.6\,\%$; widened (Sec.~\ref{sec:ranges}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Channels and COM}
+Three channel contexts are studied. In the bare contexts B4 and B12 the trace (4 or 12\,in) is the whole channel, evaluated with an 802.3dj KR configuration (package A, case 1, $R_d=R_0=\SI{46.25}{\ohm}$, MLSE enabled, host PCB not added). In context T2 a 2-in trace is appended at the receive side of an 802.3dj CR channel of the Task Force (Akinwale \emph{et al.}, VendorX, 4-dB host boards and a 22-dB cable)~\cite{akinwale2311}, as in~\cite{akbulut2026fext}; that channel's five crosstalk aggressors reach the receiver through the victim trace. COM is computed with SiCoPR~\cite{sicopr} (version 1.3.0), an open-source port of the IEEE reference code, with the configuration workbook of the Task Force channel (\texttt{config\_com\_dj\_200G\_CAKR\_178\_PKGA}, case 1), with all crosstalk aggressors (the two neighbouring-pair FEXT aggressors and, in T2, the channel's own); this is the COM we analyse. To isolate the crosstalk part, COM of the victim alone was also computed for the nominal runs and for the first 48 samples of each context (to save run time). Each context has 144 samples from one Latin hypercube over the input box, so the three contexts see the same tolerance draws, plus a nominal and two near-nominal runs (every $x_i=\pm10^{-3}$, i.e.\ $10^{-3}$ of the half-range) that measure the numerical noise of COM.
+
+\subsection{Surrogate and Sobol indices}
+For each context and output a Legendre polynomial-chaos expansion of total degree 1, 2 or 3 (the last with a small ridge penalty) is fitted by least squares~\cite{sudret2008}, and the degree with the smallest leave-one-out (LOO) error is kept. First-order indices $S_i$~\cite{sobol2001} (Saltelli estimator~\cite{saltelli2010}) and total indices $S_{T,i}$ (Jansen estimator~\cite{jansen1999}) are computed on the surrogate under the chosen input law with $2^{16}$ base samples; total indices of the loss group $\{D_f,R_q\}$ and of the geometry-and-permittivity group (the other eight inputs) are computed the same way. Confidence intervals come from 200 bootstrap refits of the surrogate (indices of each refit with $2^{13}$ base samples). The code was checked on the Ishigami function~\cite{ishigami1990}, whose indices it reproduces to 0.006 with the polynomial-chaos route.
+
+\subsection{Hypotheses}\label{sec:hyp}
+Before the tolerance runs we wrote down: H1, the loss group carries at least half of the COM variance ($S_T\ge0.5$) in B12, and the geometry group at least half in B4; H2, first-order effects explain at least 90\,\% of the variance ($\sum S_i\ge0.9$) in every context; H3, the etch bias is among the two most important inputs in B4 and T2; H4, the worst-case corner lies at least \SI{0.5}{dB} below the 0.1\,\% quantile of the normal3 COM distribution in every context; H5, a quadratic function of the differential impedance and of the insertion loss at \SI{26.56}{GHz} explains at least 90\,\% of the COM variance (LOO $R^2$); H6, for the insertion loss at \SI{53.125}{GHz} the surrogate indices agree with a direct Saltelli estimate on the full model to 0.03.
+
+The following changed after the hypotheses were written, and are reported as such. A source check found that resin content lowers rather than raises the prepreg loss tangent; the slope was corrected to $-2.5\,\%$ per point and the 76 COM runs made until then (none analysed) were discarded, and the campaign restarted with the same Latin hypercube. The first-order Sobol estimator was centred (the uncentred form fails when the mean of COM is large against its spread). The victim-only COM was limited to 48 samples per context. One interim fit at 44--49 samples per context was used only to decide to run all 144. The length sweep, the roughness sweeps, the equaliser-search logging, the range analysis (Section~\ref{sec:ranges}), the H6 decomposition and the single-quantity H5 fits are exploratory analyses added after the runs.
+
+\section{Results}\label{sec:results}
+\subsection{How much COM moves}
+Table~\ref{tab:spread} summarises the spread. Under the normal3 law the tolerances move the differential impedance by $\pm$\BfourzdiffSd\,\si{\ohm} (one standard deviation) and the insertion loss at the Nyquist frequency by \BfourilBSd\,dB in B4 and \BtwelveilBSd\,dB in B12, yet COM moves by only \BfourSd\,dB (B4), \BtwelveSd\,dB (B12) and \TtwoSd\,dB (T2). Over all \BtwelveN{} samples of the Latin hypercube, which reaches the corners of the box more often than the normal law, COM stays within \BfourMin--\BfourMax\,dB in B4, \BtwelveMin--\BtwelveMax\,dB in B12 and \TtwoMin--\TtwoMax\,dB in T2. The uniform law, which puts far more weight near the limits, widens the standard deviations to \BfourSdU, \BtwelveSdU{} and \TtwoSdU\,dB. For the bare channels, whose COM is about 9\,dB against the 3-dB threshold, this is negligible. The T2 channel is below the threshold already at nominal (\TtwoNom\,dB; the Task Force channel alone gives 3.51\,dB), so the spread does not decide its compliance either; it matters for channels designed within a few tenths of a decibel of the threshold.
+
+\begin{table}[t]\centering
+\caption{Spread of COM (with crosstalk) under the normal3 law, surrogate fit, and numerical noise.}\label{tab:spread}
+\footnotesize
+\begin{tabular}{@{}lccc@{}}\toprule
+ & B4 & B12 & T2 \\\midrule
+Nominal COM (dB) & \BfourNom & \BtwelveNom & \TtwoNom \\
+Mean / s.d. (dB) & \BfourMean{} / \BfourSd & \BtwelveMean{} / \BtwelveSd & \TtwoMean{} / \TtwoSd \\
+s.d., uniform law (dB) & \BfourSdU & \BtwelveSdU & \TtwoSdU \\
+s.d. of crosstalk part$^{a}$ (dB) & \BfourXtSd & \BtwelveXtSd & \TtwoXtSd \\
+Samples / PCE degree & \BfourN{} / \BfourP & \BtwelveN{} / \BtwelveP & \TtwoN{} / \TtwoP \\
+LOO $Q^2$ / RMSE (dB) & \BfourQtwo{} / \BfourLoo & \BtwelveQtwo{} / \BtwelveLoo & \TtwoQtwo{} / \TtwoLoo \\
+Near-nominal jitter (dB) & \BfourJit & \BtwelveJit & \TtwoJit \\
+\bottomrule\end{tabular}\\[2pt]\parbox{\columnwidth}{\scriptsize $^{a}$COM with crosstalk minus COM of the victim alone, from the 48 samples per context that have a victim-only run (degree-3 ridge surrogate; indicative only).}\end{table}
+
+\subsection{COM is a rough function}\label{sec:noise}
+Moving all ten inputs by $10^{-3}$ of their half-range changes COM by up to \BfourJit, \BtwelveJit{} and \TtwoJit\,dB in B4, B12 and T2 (Table~\ref{tab:spread}): COM chooses discrete equaliser settings, so it is piecewise constant at this scale. The leave-one-out error of the best surrogate, \BfourLoo, \BtwelveLoo{} and \TtwoLoo\,dB, is larger than this jitter, so it also contains structure that no low-order polynomial captures. The one-dimensional roughness sweeps of Fig.~\ref{fig:tarama}b,c show it directly. In B4 COM rises almost linearly over 13 points, with a residual of 0.011\,dB about the line and one backward step of 0.026\,dB. In B12 it falls with a residual of 0.021\,dB and one step of 0.105\,dB between two neighbouring points, about one fifth of the change over the whole roughness range. Steps of this size, presumably where the optimiser switches to another equaliser setting, are invisible to a near-nominal repeat and set the floor of the surrogate error. (Two repeated runs with identical inputs gave identical COM, so the steps are not run-to-run noise.)
+With all 144 samples, leave-one-out selection keeps a quadratic expansion in B12 ($Q^2=\BtwelveQtwo$) and T2 ($Q^2=\TtwoQtwo$) and the linear one in B4 ($Q^2=\BfourQtwo$). The rough part does not shrink with the input spread, so it weighs most where COM varies least relative to it. Estimating the share of the normal3 variance that the surrogate describes as $\sigma^2_\mathrm{s}/(\sigma^2_\mathrm{s}+\mathrm{RMSE}^2_\mathrm{LOO})$ gives about 0.54 in B4, 0.94 in B12 and 0.79 in T2: in B4 roughly half of the COM variance is equaliser-step structure that no input explains. The indices describe the smooth part. Differences between indices below a few hundredths are not resolved; the bootstrap intervals in Table~\ref{tab:sobol} include the refit of the surrogate.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figures/tarama.pdf}
+\caption{(a) COM with crosstalk of the nominal bare trace against its length (top axis: insertion loss at \SI{53.1}{GHz}); B4 and B12 marked. (b), (c) COM along a one-dimensional roughness sweep, all other inputs nominal, 13 SiCoPR runs each, with the surrogate along the same line. In B4 the surrogate passes about 0.06\,dB below the runs, 1.6 times its leave-one-out error.}\label{fig:tarama}
+\end{figure*}
+
+\subsection{Which tolerances matter}
+\begin{table}[t]\centering\caption{Total Sobol indices $S_T$ of COM (with crosstalk, normal law) and 95\,\% bootstrap intervals. Bold: two largest per context.}\label{tab:sobol}
+\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lccc@{}}\toprule
+Input & Bare 4\,in & Bare 12\,in & TF + 2\,in \\\midrule
+$\Delta w$ & 0.00 {\scriptsize [0.00, 0.01]} & 0.00 {\scriptsize [0.00, 0.01]} & \textbf{0.27} {\scriptsize [0.21, 0.31]} \\
+$u$ & 0.00 {\scriptsize [0.00, 0.02]} & 0.00 {\scriptsize [0.00, 0.01]} & 0.01 {\scriptsize [0.01, 0.03]} \\
+$t$ & 0.00 {\scriptsize [0.00, 0.01]} & 0.14 {\scriptsize [0.12, 0.16]} & 0.07 {\scriptsize [0.05, 0.10]} \\
+$h_c$ & 0.14 {\scriptsize [0.08, 0.19]} & \textbf{0.15} {\scriptsize [0.14, 0.17]} & 0.01 {\scriptsize [0.01, 0.03]} \\
+$h_p$ & 0.02 {\scriptsize [0.00, 0.05]} & 0.00 {\scriptsize [0.00, 0.01]} & 0.00 {\scriptsize [0.00, 0.02]} \\
+RC & \textbf{0.21} {\scriptsize [0.15, 0.28]} & 0.05 {\scriptsize [0.04, 0.07]} & 0.02 {\scriptsize [0.01, 0.04]} \\
+$D_{k,c}$ & 0.05 {\scriptsize [0.02, 0.08]} & 0.02 {\scriptsize [0.01, 0.03]} & 0.04 {\scriptsize [0.02, 0.06]} \\
+$D_{k,p}$ & 0.03 {\scriptsize [0.01, 0.06]} & 0.11 {\scriptsize [0.09, 0.13]} & 0.04 {\scriptsize [0.02, 0.07]} \\
+$D_f$ & 0.05 {\scriptsize [0.02, 0.09]} & 0.03 {\scriptsize [0.02, 0.04]} & 0.05 {\scriptsize [0.03, 0.07]} \\
+$R_q$ & \textbf{0.50} {\scriptsize [0.42, 0.56]} & \textbf{0.53} {\scriptsize [0.49, 0.56]} & \textbf{0.53} {\scriptsize [0.46, 0.59]} \\
+\midrule
+Loss $\{D_f,R_q\}$ & 0.55 {\scriptsize [0.47, 0.63]} & 0.56 {\scriptsize [0.52, 0.58]} & 0.58 {\scriptsize [0.52, 0.63]} \\
+Geometry $+D_k$ & 0.45 {\scriptsize [0.38, 0.53]} & 0.45 {\scriptsize [0.43, 0.49]} & 0.42 {\scriptsize [0.38, 0.50]} \\
+$\sum S_1$ & 0.99 & 0.96 & 0.95 \\
+Surrogate $Q^2$ & 0.78 & 0.98 & 0.92 \\
+\bottomrule\end{tabular}\end{table}
+Table~\ref{tab:sobol} and Fig.~\ref{fig:sobol} give the indices. Roughness is the largest single input in all three contexts, with a total index between 0.50 and 0.53. The rest of the ranking changes with the channel. In the 4-in trace the next inputs are the resin content (0.21) and the core thickness (0.14); the etch bias, the undercut and the copper thickness, which together set most of the impedance spread, have total indices of at most 0.004. In the 12-in trace the core thickness (0.15), the copper thickness (0.14) and the prepreg permittivity (0.11) follow; the core thickness and the prepreg permittivity act through crosstalk: on the 48 samples that also have a victim-only run, the linear slope of COM per unit input is $-0.12$\,dB with crosstalk and $+0.06$\,dB without for the core thickness, and $+0.11$ against 0.00\,dB for the prepreg permittivity; the copper thickness acts partly through crosstalk ($+0.17$ against $+0.05$\,dB). Only in T2, where the trace joins a channel with its own discontinuities, does the etch bias rise to second place ($S_T=0.27$, 95\,\% interval 0.21--0.31).
+
+The signs matter as much as the shares. In B12 more roughness lowers COM, as expected. In B4 the opposite holds: every input that adds loss (roughness, loss tangent, a thinner core, a lower resin content) raises COM, both with and without crosstalk. At 4\,in the trace loss at \SI{53}{GHz} is only about 6\,dB, and a little more loss helps the link. Fig.~\ref{fig:tarama}a shows why the sign depends on length: the COM of the nominal trace is not monotonic in length. It rises from 8.73\,dB at 2\,in to 9.48\,dB at 8\,in (insertion loss about 12\,dB at \SI{53}{GHz}) and falls to 9.00\,dB at 12\,in and 7.91\,dB at 16\,in. B4 sits on the rising side, B12 on the falling side, and the roughness sweeps of Fig.~\ref{fig:tarama}b,c follow the same slopes. The CTLE DC gain is not at a bound: logging the equaliser search of SiCoPR in four runs (nominal geometry, roughness at both ends of its range) gives a selected DC gain of $-9$\,dB in B4 and $-15$ to $-17$\,dB in B12, inside the $-20$ to 0\,dB range (the log prints the running best before each setting, so we take the setting one step before the best value first appears). The bounds of the transmitter and receiver FFE taps and of the second CTLE gain were not inspected. Over the rising part the vertical eye closure falls (3.96\,dB at 2\,in, 3.55\,dB at 8\,in) while the eye opening shrinks with the loss, which is consistent with residual reflections between the two package ends being damped by the trace (an echo crosses the trace three times, the signal once), but other causes, such as an equaliser limit we did not inspect or the balance of the noise terms, are not excluded; we did not isolate the mechanism, and it applies to this KR configuration and package. For tolerance analysis the consequence is that the sign of the loss inputs, and with it the direction of the worst case, depends on where the channel sits relative to the peak.
+Grouped, the loss inputs carry \BfourLossST, \BtwelveLossST{} and \TtwoLossST{} of the variance and the geometry-and-permittivity inputs the rest.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{figures/sobol.pdf}
+\caption{First-order (solid) and total (light) Sobol indices of COM with crosstalk, normal3 law, with 95\,\% bootstrap intervals on the total indices.}\label{fig:sobol}
+\end{figure}
+
+\subsection{How much the ranking depends on the assumed ranges}\label{sec:ranges}
+Two input ranges rest on weak evidence. For roughness, Manukovsky and Shlepnev report a deviation of about 9\,\% of the Huray roughness factor over 55 boards~\cite{manukovsky2020}. In our model the base range ($R_q\pm30\,\%$, i.e.\ $\sigma\approx10\,\%$ under normal3) gives a relative deviation of the excess conductor-loss factor ($K-1$ of the Groiss model) of 21\,\% at \SI{53.1}{GHz}; matching it to 9\,\% requires $R_q\pm12.6\,\%$, so the base range is about 2.4 times wider than this equivalent of the measurement. The $\pm15\,\%$ loss-tangent lot spread has no published basis. Because the surrogate is valid inside the sampled box, indices for narrower ranges follow without new COM runs. With the roughness narrowed to $\pm12.6\,\%$, its total index falls to 0.15--0.17 and the loss group carries 0.21--0.25 of the variance; the COM standard deviation shrinks by about a quarter (to 0.032, 0.088 and 0.021\,dB). The leading inputs are then the resin content (0.36) and the core thickness (0.24) in B4; the core thickness (0.27), the copper thickness (0.25) and the prepreg permittivity (0.19) in B12; and the etch bias (0.49) in T2. In B4 the surrogate then describes only about 0.41 of the variance by the estimate above, so the B4 ranking is the least certain. Halving the loss-tangent spread changes no index by more than 0.04 and keeps the three leading inputs of each context. The share of roughness, and with it the loss-versus-geometry split of H1, is therefore set by an assumption; the near-zero weight of the etch bias and the undercut in the bare traces, the importance of the etch bias in T2 and the sign of the loss effects are not. This analysis was added after the runs.
+
+\subsection{Hypotheses}
+\begin{table}[t]\centering\caption{Hypotheses written before the runs and their outcome (values per context in the order B4; B12; T2 where three are given).}\label{tab:hyp}
+\footnotesize\begin{tabular}{@{}lp{3.6cm}p{1.9cm}l@{}}\toprule
+& Statement & Result & \\\midrule
+H1 & loss $S_T\ge0.5$ in B12; geometry $S_T\ge0.5$ in B4 & 0.56; 0.45 & \textbf{fail} \\
+H2 & $\sum S_1\ge0.9$ in every context & 0.99; 0.96; 0.95 & pass \\
+H3 & $\Delta w$ in top two of $S_T$ in B4 and T2 & rank 10; 2 & \textbf{fail} \\
+H4 & worst corner $\ge$0.5\,dB below $q_{0.1\%}$ & 0.36; 1.10; 0.26\,dB & \textbf{fail} \\
+H5 & COM from $(Z_\mathrm{diff},\mathrm{IL}_{26.6})$: LOO $R^2\ge0.9$ & 0.79; 0.38; 0.85 & \textbf{fail} \\
+H6 & surrogate vs direct Saltelli, IL$_{53}$: $\le$0.03 & 0.098 & \textbf{fail} \\
+\bottomrule\end{tabular}\end{table}
+Table~\ref{tab:hyp} lists the outcome of the six hypotheses. H1 holds for B12 (loss group \BtwelveLossST, interval \BtwelveLossLo--\BtwelveLossHi) but fails for B4, where the geometry-and-permittivity group carries \BfourGeoST{} (interval \BfourGeoLo--\BfourGeoHi): the impedance-setting inputs hardly move COM, and with the base ranges the loss group carries 0.55--0.58 of the variance in every context, although the B4 interval for the geometry group includes 0.5. H2 passes; in B12 and T2 the quadratic surrogate leaves room for interactions, and they carry only 4--5\,\% of the variance. In B4 the surrogate is linear, so the sum is one by construction and the test says only that no interaction is resolved above the surrogate error. H3 fails: the etch bias is last of ten in B4 and second in T2. H4 is evaluated in the next subsection, H5 in Section~\ref{sec:fab} and H6 in the last subsection.
+
+\subsection{Worst-case corners}
+For each context the surrogate gives the vertex of the tolerance box with the lowest COM, and this corner was then run with SiCoPR. In B4 the worst corner gives \BfourKWreal\,dB (surrogate \BfourKW), against a 0.1\,\% quantile of \BfourQlow\,dB under normal3; in B12 \BtwelveKWreal{} (\BtwelveKW) against \BtwelveQlow\,dB; in T2 \TtwoKWreal{} (\TtwoKW) against \TtwoQlow\,dB. The corner thus lies \BfourHfour, \BtwelveHfour{} and \TtwoHfour\,dB below the 1-in-1000 board, and H4 holds only in B12. In units of the COM spread the corners are extreme, 11 to 13 standard deviations below the mean, but because the spread is small the margin a corner budget gives away is only a few tenths of a decibel in B4 and T2. Even under the uniform law the 0.1\,\% quantiles (\BfourQlowU, \BtwelveQlowU{} and \TtwoQlowU\,dB) stay above the corner. The worst corners differ between contexts in the loss inputs: in B4 they sit at low roughness and loss tangent, in B12 and T2 at high. The classic impedance corners, the etch bias alone at its limits (differential impedance 88 and 99.6\,\si{\ohm}), change COM by at most 0.04\,dB in every context.
+
+\subsection{Can impedance and loss coupons predict COM?}\label{sec:fab}
+A fabricator reports the differential impedance of a coupon and, increasingly, its insertion loss. Fig.~\ref{fig:fab} plots COM against both. A quadratic function of the two explains \BfourHfiveR, \BtwelveHfiveR{} and \TtwoHfiveR{} of the COM variance (LOO $R^2$) in B4, B12 and T2; impedance alone explains \BfourHfiveZ, \BtwelveHfiveZ{} and \TtwoHfiveZ, and loss alone \BfourHfiveIL, \BtwelveHfiveIL{} and \TtwoHfiveIL. In B4 the loss does most of the work, with the positive slope discussed above. In B12 neither does, because a large part of the variance there is crosstalk, which depends on the dielectric thicknesses and permittivities rather than on the impedance or the loss of the victim. In T2 the impedance and the loss each explain about a third, and only together most of the variance. Measured against what the full ten-input surrogate explains ($Q^2$ of \BfourQtwo, \BtwelveQtwo{} and \TtwoQtwo), the two coupon quantities fall short only in B12; in B4 and T2 the remainder is mostly the rough part of COM, which no input description captures.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figures/fab.pdf}
+\caption{COM with crosstalk against the differential impedance of each sample, coloured by its insertion loss at \SI{26.56}{GHz}.}\label{fig:fab}
+\end{figure*}
+
+\subsection{Check of the surrogate indices}
+For the insertion loss at \SI{53.125}{GHz} of the 4-in trace, a direct Saltelli--Jansen estimate on the full model with $n=\HsixN$ base samples (\HsixEvals{} solver runs) differs from the surrogate indices by up to \HsixMax, so H6 fails as stated. The largest difference is in the roughness index ($S_1=\HsixRqSone$ directly, with 95\,\% interval [\HsixRqLo, \HsixRqHi], against \HsixPceRqSone{} from the surrogate). To separate the surrogate error from the sampling error of the direct estimator, we applied the same estimator to the surrogate evaluated on the same \HsixEvals{} points: the two estimates then agree to \HsixSame{} (the surrogate reproduces the full model on those points to \HsixRmse\,dB RMS). The difference is therefore the sampling error of the direct estimate at $n=\HsixN$, which is larger than the 0.03 we expected, and the surrogate values lie inside its 95\,\% intervals for \HsixInCI{} of the 20 indices. Applied to the surrogate, the estimator at $n=\HsixN$ itself scatters by up to 0.09 from the surrogate's large-sample indices, which is the size of the observed difference. This decomposition was not planned before the runs. Note that H6 checks the surrogate of the insertion loss ($Q^2>0.999$), not the COM surrogates, whose fit is limited by the rough part of COM (Section~\ref{sec:noise}).
+
+\section{Discussion}\label{sec:disc}
+\subsection{Impedance tolerance is a weak proxy for COM}
+The impedance tolerance is the one number a fabricator guarantees, and the 802.3 task forces assess the host trace through impedance corners~\cite{zambell2018,akinwale2307,heck2407}. In the bare channels the etch bias and the undercut, which set most of the impedance spread, carry almost none of the COM variance, although together with the other inputs they move the impedance by $\pm$\BfourzdiffSd\,\si{\ohm} (one standard deviation); impedance alone explains \BfourHfiveZ{} and \BtwelveHfiveZ{} of the COM variance in B4 and B12. A plausible reading is that a uniform bare trace between two packages with the same reference impedance sees only small, smooth mismatches that the 802.3dj equaliser absorbs. Impedance starts to matter when the trace is joined to a channel with its own discontinuities: in T2 the etch bias is the second input, and the first with the narrower roughness range (Section~\ref{sec:ranges}). It acts there through mismatch rather than loss: its slope on the insertion loss at \SI{26.56}{GHz} is only 0.006\,dB per unit input, against 0.04\,dB on COM. The impedance corners of the task forces (about $\pm8\,\%$) may therefore be a reasonable stress for a full channel, which we did not test directly, but in a bare host trace the COM spread comes from loss, dielectric thickness and crosstalk rather than from the impedance tolerance.
+
+\subsection{Loss is not always bad}
+The sign reversal in B4 means that, in this KR configuration and package, a ``lower loss is better'' rule fails for short bare traces at 212.5\,Gb/s. The bare-trace COM peaks near 8\,in, at about 12\,dB of insertion loss at \SI{53}{GHz}; below that, the tolerances that add loss raise COM. The effect is small against the bare-channel COM of about 9\,dB, and its mechanism is not isolated (Section~\ref{sec:results}), but it has two practical consequences if it holds for other packages. The direction of the worst-case corner in the loss inputs flips with length, so a fixed corner recipe (``thinnest dielectric, roughest foil, highest loss tangent'') is not the worst case for a short trace; and a fabricator's insertion-loss acceptance limit, which bounds loss only from above, does not bound COM from below for short traces.
+
+\subsection{Corners and distributions}
+A worst-case corner sets every tolerance at its limit at once, in the direction that hurts; with ten roughly independent inputs whose effects add, it lies 11 to 13 standard deviations below the mean COM in our contexts. Whether that matters depends on the size of the spread, not on the number of deviations: in B12 the corner overstates the 1-in-1000 board by 1.1\,dB, in B4 and T2 by only 0.36 and 0.26\,dB. Two further points argue against a fixed corner recipe: the direction of the loss inputs in the worst corner flips with trace length, and the impedance corners alone, which the task forces use, move COM by at most 0.04\,dB in these channels. A distribution, even one as crude as the normal3 law used here, gives the more useful budget number.
+
+\subsection{What a fabricator could measure}
+Impedance and insertion loss together explain between \BtwelveHfiveR{} and \TtwoHfiveR{} of the COM variance in our contexts; in B4 and T2 that is close to what the ten-input surrogate explains, so only in B12 is information missing. There the missing part is crosstalk: the crosstalk part of COM varies with the core thickness, the resin content and the prepreg permittivity, through the inhomogeneity of the stack-up that also sets the far-end crosstalk studied in~\cite{akbulut2026fext}. A coupon with two coupled pairs measured for far-end crosstalk may supply that information; we did not test such a predictor. Roughness and dielectric thickness are already visible in a cross-section and a loss measurement.
+
+\subsection{Comparison with earlier work}
+Reuschel \emph{et al.}~\cite{reuschel2018} found the dielectric loss of a 25-Gb/s NRZ backplane to dominate COM. In our bare and appended host traces the loss group carries about half of the variance with the wide roughness range, but through the foil roughness rather than the loss tangent, and 0.21--0.25 with a roughness range equivalent to the published measurement; the rest comes from geometry and permittivity inputs that a lumped description would not separate. Shen \emph{et al.}~\cite{shen2024} attributed insertion-loss variation mostly to $D_k/D_f$ and dielectric thickness; for COM the ranking differs from the ranking for insertion loss, because COM also sees crosstalk and, in short channels, rewards loss.
+
+\subsection{Limitations}\label{sec:limits}
+The study is computational, and its conclusions are conditional on the following choices.
+
+\emph{One stack-up and one trace geometry.} Indices are relative to the total variance of one 224G host stack-up with a pair gap of about $1.5w$ and a pair-to-pair gap of $3w$; a denser routing or a thinner dielectric changes the weight of the coupling and of the impedance terms.
+
+\emph{Global tolerances.} Every sample applies one value of each tolerance to the whole trace. Real boards also vary along a trace and between layers; variation along a trace averages partly over the length and adds reflections that a uniform line does not have, so the impedance contribution here is a lower bound for strong local variation and an upper bound for fine-grained variation that averages out.
+
+\emph{Input laws.} The tolerance limits come from fabricator and laminate documents and a few measurements; the shape of the distributions (normal with the limit at $3\sigma$) is an assumption, checked only through the impedance spread. The uniform law is reported as a pessimistic alternative. The roughness range is about 2.4 times wider than an equivalent of the one published measurement, and Section~\ref{sec:ranges} shows that the share of roughness depends on that choice. The loss-tangent lot spread has no published basis and was set to $\pm15\,\%$. Apart from resin content, the inputs are independent.
+
+\emph{Physics left out.} The cross-section is two-dimensional and quasi-static, with frequency dependence only through the dielectric model and the roughness factor; glass-weave skew, via and connector variation, and trace-to-trace misregistration between layers are not included.
+
+\emph{COM as a function.} COM optimises discrete equaliser settings, so it is piecewise constant, with jumps of 0.01--0.1\,dB (Section~\ref{sec:noise}); this limits how well any smooth surrogate can fit it (in B4 the surrogate describes only about half of the COM variance) and sets a floor below which index differences are not meaningful. COM was computed with an open-source port of the reference code~\cite{sicopr} and one set of 802.3dj parameters.
+
+\section{Conclusion}
+Ten physical tolerances of a 224G host stripline were propagated to the 802.3dj COM of three channels. Fabrication tolerances move COM by a few hundredths of a decibel (one standard deviation 0.03--0.12\,dB): negligible for the bare traces, whose COM is about 9\,dB, and relevant only for channels designed within a few tenths of a decibel of the threshold. In bare traces the etch bias, the largest source of impedance spread, carries almost none of the COM variance; inside a full channel with its own discontinuities it is the second or first input, acting through mismatch. With a wide roughness range roughness carries half of the variance; with a range equivalent to a published measurement the dielectric and copper thicknesses, the resin content and the prepreg permittivity lead, partly through crosstalk. In the KR configuration used here bare-trace COM is not monotonic in length and peaks near 8\,in, so on short traces the tolerances that add loss raise COM and the worst-case corner changes direction; whether this holds for other packages and equalisers is open. Worst-case corners lie 11--13 standard deviations below the mean COM, which costs 0.26--1.1\,dB of budget against the 1-in-1000 board, while the impedance corners alone move COM by at most 0.04\,dB. Coupon impedance and insertion loss explain as much of the COM variance as the full surrogate in two contexts but miss the crosstalk part in the 12-in trace. For practice this suggests specifying dielectric thickness and roughness, not only impedance, for 224G host traces; choosing corner directions for the channel length at hand; and treating COM differences below about 0.1\,dB between nearby designs as within the equaliser-step structure of COM. Measurements on fabricated boards are needed to confirm the input laws on which the variance shares depend.
+
+\section*{Data and code availability}
+The cross-section solver, the line and channel builders, the COM job lists and scripts, all COM results as JSON, the analysis and figure scripts, and the notes with the hypotheses written before the tolerance runs are released at \url{https://github.com/Melihakbulut221/stripline-tolerance-com} under BSD-3-Clause (code) and CC~BY~4.0 (data). COM uses SiCoPR~\cite{sicopr} and its 802.3dj configuration workbook.
+
+\section*{Funding}
+This research received no external funding.
+
+
+\section*{Conflicts of Interest}
+The author declares no conflicts of interest.
+
+\input{kaynakca}
+\end{document}

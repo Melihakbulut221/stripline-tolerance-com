@@ -1,0 +1,10 @@
+{
+ "n_train": 144,
+ "p": 2,
+ "q2": 0.9996199392637288,
+ "same_design_maxdiff": 0.005140659192075181,
+ "surr_design_vs_large": 0.09329354749742769,
+ "direct_vs_pce_maxdiff": 0.09843420668950287,
+ "pce_in_ci": 18,
+ "rmse_design": 0.004117943098446288
+}

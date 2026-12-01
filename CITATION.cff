@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite the preprint."
+title: "Which Stripline Fabrication Tolerances Move the 802.3dj Channel Operating Margin? A Sobol Sensitivity Study at 212.5 Gb/s PAM4"
+authors:
+  - family-names: Akbulut
+    given-names: Hasan Melih
+    orcid: "https://orcid.org/0009-0002-5596-2031"
+type: article
+date-released: 2026-12-01
+url: "https://melihakbulut221.github.io/stripline-tolerance-com/"
+repository-code: "https://github.com/Melihakbulut221/stripline-tolerance-com"
+license: BSD-3-Clause
+keywords: [channel operating margin, IEEE 802.3dj, PCB fabrication tolerance, stripline, Sobol indices, polynomial chaos, sensitivity analysis, PAM4, 224G, signal integrity]
+preferred-citation:
+  type: article
+  title: "Which Stripline Fabrication Tolerances Move the 802.3dj Channel Operating Margin? A Sobol Sensitivity Study at 212.5 Gb/s PAM4"
+  authors:
+    - family-names: Akbulut
+      given-names: Hasan Melih
+  year: 2026
+  month: 12
+  notes: "Preprint"
+  url: "https://melihakbulut221.github.io/stripline-tolerance-com/"
